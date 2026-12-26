@@ -15,7 +15,7 @@ node_modules/
 # ==============================================================================
 .env
 .env.*
-!.env.example
+.env.example
 !.env.template
 
 # Certificates & private keys
