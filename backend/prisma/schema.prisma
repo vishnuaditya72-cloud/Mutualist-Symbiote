@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                    Int         @id @default(autoincrement())
+  selectedBlocker       String
+  brainDump             String      @db.Text
+  detectedState         String
+  safetyTriggered       Boolean     @default(false)
+  emotionalReset        String      @db.Text
+  groundingExercise     String?     @db.Text
+  coreFocus             String      @db.Text
+  energyLevel           String      @default("medium") // low | medium | high
+  availableMinutes      Int         @default(25)
+  selectedFramework     String?
+  recommendedFrameworks Json?
+  journeyStage          String      @default("choose") // choose | active | completed
+  frameworkData         Json?
+  reflection            String?     @db.Text
+  createdAt             DateTime    @default(now())
+  completedAt           DateTime?
+
+  tasks                 MicroTask[]
+  parkedWorries         WorryItem[]
+  focusBlocks           FocusBlock[]
+}
+
+model MicroTask {
+  id              Int       @id @default(autoincrement())
+  sessionId       Int
+  stepOrder       Int
+  title           String
+  physicalAction  String    @db.Text
+  durationMinutes Int       @default(5)
+  status          String    @default("LOCKED") // LOCKED | ACTIVE | COMPLETED
+  completedAt     DateTime?
+
+  session         Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model WorryItem {
+  id        Int      @id @default(autoincrement())
+  sessionId Int
+  thought   String   @db.Text
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model EvidenceLog {
+  id          Int      @id @default(autoincrement())
+  actionTaken String   @db.Text
+  blocker     String
+  framework   String?
+  createdAt   DateTime @default(now())
+}
+
+model FocusBlock {
+  id              Int      @id @default(autoincrement())
+  sessionId       Int?
+  framework       String   @default("pomodoro")
+  label           String   @db.Text
+  mode            String   @default("focus") // focus | short_break | long_break
+  durationMinutes Int
+  completed       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  session         Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+}
+
+model Note {
+  id           Int      @id @default(autoincrement())
+  title        String
+  content      String   @db.Text
+  languageCode String   @default("en-IN")
+  tags         String?
+  pinned       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
