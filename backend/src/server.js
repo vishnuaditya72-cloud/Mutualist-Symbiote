@@ -408,14 +408,11 @@ function buildAdaptiveChatFallback(message, profile = {}) {
   };
 }
 
-// 5b. Adaptive Peace & Focus Coach Chat (all age groups + built-in calm fallback)
+// 5b. Stateless Peace & Focus Coach Chat (treats every message as a brand-new user)
 app.post("/api/coach/chat", aiLimiter, async (req, res) => {
   try {
     const {
       message,
-      history = [],
-      profile = {},
-      activeFocus = "",
       inputLanguage = "auto",
       replyLanguage = "match",
     } = req.body || {};
@@ -437,7 +434,7 @@ app.post("/api/coach/chat", aiLimiter, async (req, res) => {
         reply: relevance.message,
         suggestedActions: [
           { label: "Start 2-Minute Rule", type: "framework", target: "two_minute_rule" },
-          { label: "Browse All 15 Paths", type: "view", target: "paths" },
+          { label: "Browse All 25 Paths", type: "view", target: "paths" },
         ],
         outOfScope: true,
         adaptiveFallback: true,
@@ -445,24 +442,14 @@ app.post("/api/coach/chat", aiLimiter, async (req, res) => {
       });
     }
 
-    let pastWins = [];
     try {
-      const wins = await prisma.evidenceLog.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 4,
-      });
-      pastWins = wins.map((w) => w.actionTaken);
-    } catch {
-      // Non-fatal if DB read fails during chat
-    }
-
-    try {
+      // Every chat turn is treated as a brand-new, first-time user with zero carryover
       const result = await chatWithPeaceCoach({
         message: message.trim().slice(0, 1200),
-        history,
-        profile,
-        activeFocus,
-        pastWins,
+        history: [],
+        profile: {},
+        activeFocus: "",
+        pastWins: [],
         inputLanguage,
         replyLanguage,
         requestId: req.requestId,
@@ -477,7 +464,7 @@ app.post("/api/coach/chat", aiLimiter, async (req, res) => {
         step: "coach_chat_fallback",
         err: aiErr,
       });
-      const fallback = buildAdaptiveChatFallback(message, profile);
+      const fallback = buildAdaptiveChatFallback(message, {});
       return res.json({
         ...fallback,
         adaptiveFallback: true,

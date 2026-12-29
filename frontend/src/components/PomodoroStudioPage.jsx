@@ -23,20 +23,16 @@ export function PomodoroStudioPage({ summary, onCompleteBlock }) {
       </div>
 
       <div className="card">
-        <div className="row-between wrap">
-          <div>
-            <div className="step-eyebrow">Dedicated Focus Arena</div>
-            <h2>Pomodoro & Deep Work Studio</h2>
-            <p className="muted">
-              Choose classic 25/5, quick 15/3, deep 50/10, or 90-minute Flowtime waves.
-              Completed focus sprints are logged automatically to your Evidence Locker.
-            </p>
+        <div>
+          <div className="step-eyebrow eyebrow-with-icon">
+            <img src="/gifs/strategies/pomodoro.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+            <span>Dedicated Focus Arena</span>
           </div>
-          <img
-            src="/gifs/lightning-sprint.gif"
-            alt="Electric focus sprint animation"
-            className="inline-gif"
-          />
+          <h2>Pomodoro & Deep Work Studio</h2>
+          <p className="muted">
+            Choose classic 25/5, quick 15/3, deep 50/10, or 90-minute Flowtime waves.
+            Completed focus sprints are logged automatically to your Evidence Locker.
+          </p>
         </div>
         <PomodoroTimer
           defaultLabel="Deep Focus Session"
@@ -46,7 +42,10 @@ export function PomodoroStudioPage({ summary, onCompleteBlock }) {
       </div>
 
       <div className="card subtle-card">
-        <h3>Recent Focus Sprints</h3>
+        <h3 className="eyebrow-with-icon">
+          <img src="/gifs/strategies/flowtime.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+          <span>Recent Focus Sprints</span>
+        </h3>
         {!summary.recentBlocks?.length ? (
           <p className="muted">Complete your first sprint to build your focus history.</p>
         ) : (

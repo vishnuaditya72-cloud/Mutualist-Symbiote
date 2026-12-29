@@ -1,10 +1,15 @@
 import { useEffect, useMemo } from "react";
-import { ANIME_THEME_MAP, ANIME_THEMES, detectThemeFromContext } from "../data/animeThemes.js";
+import {
+  ANIME_THEME_MAP,
+  ANIME_THEMES,
+  detectThemeFromContext,
+  resolveThemeId,
+} from "../data/animeThemes.js";
 
 /**
- * Dynamically evolves ALL CSS custom properties (colors, dual gradients,
- * anime patterns, glow aura) on :root based on prompt/blocker/framework
- * + self-improving local affinity scoring — ZERO API calls!
+ * Smoothly shifts all CSS custom properties across the screen like an octopus
+ * adapting to the user's current mood, text, view, or active strategy.
+ * Zero API calls required.
  */
 export function useAnimeTheme({
   lockedThemeId = "auto",
@@ -14,12 +19,14 @@ export function useAnimeTheme({
   view = "",
   affinity = {},
 }) {
+  const normalizedLock = resolveThemeId(lockedThemeId);
+
   const activeId = useMemo(() => {
-    if (lockedThemeId && lockedThemeId !== "auto" && ANIME_THEME_MAP.has(lockedThemeId)) {
-      return lockedThemeId;
+    if (normalizedLock !== "auto" && ANIME_THEME_MAP.has(normalizedLock)) {
+      return normalizedLock;
     }
     return detectThemeFromContext({ text, blocker, frameworkId, view, affinity });
-  }, [lockedThemeId, text, blocker, frameworkId, view, affinity]);
+  }, [normalizedLock, text, blocker, frameworkId, view, affinity]);
 
   const theme = ANIME_THEME_MAP.get(activeId) || ANIME_THEMES[0];
 
@@ -29,6 +36,7 @@ export function useAnimeTheme({
       root.style.setProperty(key, value);
     }
     root.dataset.animeTheme = theme.id;
+    root.dataset.moodTheme = theme.id;
   }, [theme]);
 
   return theme;

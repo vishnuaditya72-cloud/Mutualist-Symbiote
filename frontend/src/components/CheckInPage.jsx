@@ -6,6 +6,23 @@ import { useAudioRecorder } from "../hooks/useAudioRecorder.js";
 import { apiFetch } from "../api.js";
 import { logger } from "../logger.js";
 
+const BLOCKER_GIFS = {
+  "I can't start": "/gifs/strategies/two_minute_rule.gif",
+  "I am overthinking": "/gifs/strategies/cognitive_defusion.gif",
+  "I feel overwhelmed": "/gifs/strategies/mind_sweep.gif",
+  "I am afraid of failing": "/gifs/strategies/fear_setting.gif",
+  "I don't feel confident": "/gifs/strategies/self_compassion.gif",
+  "I am exhausted": "/gifs/strategies/energy_batching.gif",
+  "I keep getting distracted": "/gifs/strategies/pomodoro.gif",
+  "I am stuck perfecting": "/gifs/strategies/ugly_first_draft.gif",
+};
+
+const ENERGY_GIFS = {
+  low: "/gifs/strategies/non_zero_day.gif",
+  medium: "/gifs/strategies/energy_batching.gif",
+  high: "/gifs/strategies/five_second_launch.gif",
+};
+
 /**
  * Calm, minimalist Step 1 Check-In:
  * One quiet focal point — type OR speak what's stopping you (saaras:v4 STT),
@@ -37,6 +54,7 @@ export function CheckInPage({
   loadingSpeechId = null,
   onBrowsePaths,
   onOpenChat,
+  onOpenNudges,
 }) {
   const [showOptions, setShowOptions] = useState(false);
 
@@ -248,7 +266,15 @@ export function CheckInPage({
   return (
     <div className="serene-shell">
       <form className="card serene-card checkin-serene" onSubmit={handleFormSubmit}>
-        <div className="step-eyebrow">Step 1 • Quiet Check-In</div>
+        <div className="step-eyebrow eyebrow-with-icon">
+          <img
+            src="/gifs/strategies/grounding_54321.gif"
+            alt=""
+            aria-hidden="true"
+            className="inline-gif-icon sm"
+          />
+          <span>Step 1 • Quiet Check-In</span>
+        </div>
         <h2 className="serene-heading">{greeting || "What is stopping you right now?"}</h2>
         <p className="muted serene-sub">
           Type or speak in any Indian language or English—no need to organize it. We'll pause for clarity, then pick one gentle step.
@@ -259,17 +285,29 @@ export function CheckInPage({
           <div className="mode-tabs" style={{ justifyContent: "flex-start" }}>
             <button
               type="button"
-              className={inputMode === "text" ? "active" : ""}
+              className={`tab-with-gif ${inputMode === "text" ? "active" : ""}`}
               onClick={() => setInputMode("text")}
             >
-              💬 Text → Text
+              <img
+                src="/gifs/strategies/ugly_first_draft.gif"
+                alt=""
+                aria-hidden="true"
+                className="inline-gif-icon xs"
+              />
+              <span>Text → Text</span>
             </button>
             <button
               type="button"
-              className={inputMode === "voice" ? "active" : ""}
+              className={`tab-with-gif ${inputMode === "voice" ? "active" : ""}`}
               onClick={() => setInputMode("voice")}
             >
-              🎤 Voice → Text
+              <img
+                src="/gifs/strategies/flowtime.gif"
+                alt=""
+                aria-hidden="true"
+                className="inline-gif-icon xs"
+              />
+              <span>Voice → Text</span>
             </button>
           </div>
           {inputMode === "voice" && (
@@ -469,10 +507,18 @@ export function CheckInPage({
                   <button
                     type="button"
                     key={b}
-                    className={`pill ${selectedBlocker === b ? "active" : ""}`}
+                    className={`pill pill-with-gif ${selectedBlocker === b ? "active" : ""}`}
                     onClick={() => onSelectBlocker(b)}
                   >
-                    {b}
+                    {BLOCKER_GIFS[b] && (
+                      <img
+                        src={BLOCKER_GIFS[b]}
+                        alt=""
+                        aria-hidden="true"
+                        className="inline-gif-icon xs"
+                      />
+                    )}
+                    <span>{b}</span>
                   </button>
                 ))}
               </div>
@@ -486,11 +532,19 @@ export function CheckInPage({
                     <button
                       type="button"
                       key={opt.value}
-                      className={`chip ${energyLevel === opt.value ? "active" : ""}`}
+                      className={`chip pill-with-gif ${energyLevel === opt.value ? "active" : ""}`}
                       onClick={() => onEnergyChange(opt.value)}
                       title={opt.hint}
                     >
-                      {opt.label}
+                      {ENERGY_GIFS[opt.value] && (
+                        <img
+                          src={ENERGY_GIFS[opt.value]}
+                          alt=""
+                          aria-hidden="true"
+                          className="inline-gif-icon xs"
+                        />
+                      )}
+                      <span>{opt.label}</span>
                     </button>
                   ))}
                 </div>
@@ -580,13 +634,53 @@ export function CheckInPage({
             {loading ? "Listening quietly..." : "Understand My Problem →"}
           </button>
 
-          <div className="quiet-links">
-            <button type="button" className="quiet-link" onClick={onBrowsePaths}>
-              Browse all 25 paths
+          <div className="serene-sub-actions">
+            <button
+              type="button"
+              className="sub-cta sub-cta-paths"
+              onClick={onBrowsePaths}
+            >
+              <span>Browse all 25 paths (explore)</span>
+              <svg
+                className="btn-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="2.5" width="15" height="11.5" rx="2.2" />
+                <rect x="4.5" y="5" width="3" height="2.6" rx="0.6" fill="currentColor" stroke="none" opacity="0.55" />
+                <rect x="9.5" y="5" width="3" height="2.6" rx="0.6" fill="currentColor" stroke="none" opacity="0.55" />
+                <rect x="4.5" y="9.1" width="3" height="2.6" rx="0.6" fill="currentColor" stroke="none" opacity="0.55" />
+                <circle cx="13.3" cy="11.2" r="2.2" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />
+                <path
+                  d="M12.2 17.2V11.2a1.3 1.3 0 0 1 2.6 0v3.1h1.7a2.1 2.1 0 0 1 2.1 2.1v1.2a3.7 3.7 0 0 1-3.7 3.7h-1.8a3.5 3.5 0 0 1-2.9-1.55l-1.55-2.35a1.2 1.2 0 0 1 2-1.3l1.55 1.1Z"
+                  fill="var(--surface-solid, #fff)"
+                />
+              </svg>
             </button>
-            <span aria-hidden="true">·</span>
-            <button type="button" className="quiet-link" onClick={onOpenChat}>
-              Talk with Peace Coach
+            <button
+              type="button"
+              className="sub-cta sub-cta-coach"
+              onClick={onOpenChat}
+            >
+              <span>Talk with Peace Coach</span>
+              <svg
+                className="btn-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.1-4.4A8 8 0 1 1 21 12Z" />
+                <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.2" />
+              </svg>
             </button>
           </div>
         </div>
@@ -598,21 +692,46 @@ export function CheckInPage({
           <span className="muted small">Syncing your progress...</span>
         ) : (
           <>
-            <button type="button" className="mini-stat" onClick={() => onSelectStat?.("wins")}>
-              <strong>{wins}</strong> wins
+            <button type="button" className="mini-stat mini-stat-with-gif" onClick={() => onSelectStat?.("wins")}>
+              <img src="/gifs/strategies/non_zero_day.gif" alt="" aria-hidden="true" className="inline-gif-icon xs" />
+              <span><strong>{wins}</strong> wins</span>
             </button>
-            <button type="button" className="mini-stat" onClick={() => onSelectStat?.("journeys")}>
-              <strong>{journeys}</strong> journeys
+            <button type="button" className="mini-stat mini-stat-with-gif" onClick={() => onSelectStat?.("journeys")}>
+              <img src="/gifs/strategies/values_compass.gif" alt="" aria-hidden="true" className="inline-gif-icon xs" />
+              <span><strong>{journeys}</strong> journeys</span>
             </button>
-            <button type="button" className="mini-stat" onClick={() => onSelectStat?.("minutes")}>
-              <strong>{minutes}m</strong> focus
+            <button type="button" className="mini-stat mini-stat-with-gif" onClick={() => onSelectStat?.("minutes")}>
+              <img src="/gifs/strategies/pomodoro.gif" alt="" aria-hidden="true" className="inline-gif-icon xs" />
+              <span><strong>{minutes}m</strong> focus</span>
             </button>
-            <button type="button" className="mini-stat" onClick={() => onSelectStat?.("streak")}>
-              <strong>{streak}d</strong> streak
+            <button type="button" className="mini-stat mini-stat-with-gif" onClick={() => onSelectStat?.("streak")}>
+              <img src="/gifs/strategies/five_second_launch.gif" alt="" aria-hidden="true" className="inline-gif-icon xs" />
+              <span><strong>{streak}d</strong> streak</span>
             </button>
           </>
         )}
       </div>
+
+      {/* Compact Boxer-in-Ring Corner Companion */}
+      <button
+        type="button"
+        className="card corner-card"
+        onClick={onOpenNudges}
+        aria-label="Open focus nudge GIFs"
+      >
+        <img
+          src="/gifs/fighter-ring.gif"
+          alt="Animated boxer in the ring — Stay in the Ring, One Clean Step"
+          className="corner-gif"
+        />
+        <span className="corner-copy">
+          <span className="step-eyebrow" style={{ margin: 0 }}>In Your Corner</span>
+          <strong>Stay calm. Throw one clean step.</strong>
+          <span className="muted small">
+            Drifting or under pressure? Tap to open Stay Sharp →
+          </span>
+        </span>
+      </button>
     </div>
   );
 }

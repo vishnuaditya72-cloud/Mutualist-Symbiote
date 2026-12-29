@@ -43,12 +43,12 @@ function AnimatedStatCard({
       title={hint}
     >
       <div className="kpi-top">
-        <span
-          className={`kpi-icon ${isStreak && value > 0 ? "flame-live" : ""}`}
+        <img
+          src={icon}
+          alt=""
           aria-hidden="true"
-        >
-          {icon}
-        </span>
+          className={`kpi-gif-icon ${isStreak && value > 0 ? "flame-live" : ""}`}
+        />
         <span className="kpi-arrow" aria-hidden="true">
           →
         </span>
@@ -81,7 +81,7 @@ export function StatsBar({
   const cards = [
     {
       id: "wins",
-      icon: "🏆",
+      icon: "/gifs/strategies/non_zero_day.gif",
       label: "Logged Wins",
       value: stats.totalWins ?? 0,
       accent: "accent-amber",
@@ -90,16 +90,16 @@ export function StatsBar({
     },
     {
       id: "journeys",
-      icon: "🧭",
+      icon: "/gifs/strategies/values_compass.gif",
       label: "Completed Journeys",
       value: stats.completedJourneys ?? 0,
       accent: "accent-green",
       hint: "View Past Journeys",
-      emptyHint: "Pick 1 of 15 paths →",
+      emptyHint: "Pick 1 of 25 paths →",
     },
     {
       id: "sprints",
-      icon: "⏱",
+      icon: "/gifs/strategies/pomodoro.gif",
       label: "Focus Sprints",
       value: stats.pomodorosCompleted ?? 0,
       accent: "accent-terra",
@@ -108,7 +108,7 @@ export function StatsBar({
     },
     {
       id: "minutes",
-      icon: "🌊",
+      icon: "/gifs/strategies/flowtime.gif",
       label: "Total Focus Time",
       value: stats.totalFocusMinutes ?? 0,
       suffix: "m",
@@ -118,7 +118,7 @@ export function StatsBar({
     },
     {
       id: "streak",
-      icon: "🔥",
+      icon: "/gifs/strategies/five_second_launch.gif",
       label: "Active Streak",
       value: stats.streakDays ?? 0,
       suffix: "d",

@@ -1,11 +1,32 @@
 import { useState, useEffect, useRef } from "react";
 import { SARVAM_LANGUAGES } from "../data/languages.js";
+import { VoiceControlButton } from "./VoiceControlButton.jsx";
 
 const MORE_ITEMS = [
-  { id: "notes", label: "Notes & Voice Studio", desc: "Dictate, edit, translate (23 langs)" },
-  { id: "chat", label: "Peace Coach Chat", desc: "Calm adaptive companion" },
-  { id: "pomodoro", label: "Pomodoro Studio", desc: "Focus sprints & breaks" },
-  { id: "dashboard", label: "Progress & Dashboard", desc: "Wins, streaks & parked worries" },
+  {
+    id: "notes",
+    label: "Notes & Voice Studio",
+    desc: "Dictate, edit, translate (23 langs)",
+    gif: "/gifs/strategies/ugly_first_draft.gif",
+  },
+  {
+    id: "chat",
+    label: "Peace Coach Chat",
+    desc: "Calm adaptive companion",
+    gif: "/gifs/strategies/self_compassion.gif",
+  },
+  {
+    id: "pomodoro",
+    label: "Pomodoro Studio",
+    desc: "Focus sprints & breaks",
+    gif: "/gifs/strategies/pomodoro.gif",
+  },
+  {
+    id: "dashboard",
+    label: "Progress & Dashboard",
+    desc: "Wins, streaks & parked worries",
+    gif: "/gifs/strategies/non_zero_day.gif",
+  },
 ];
 
 export function Navbar({
@@ -16,6 +37,9 @@ export function Navbar({
   globalLanguage,
   onChangeLanguage,
   onNavigate,
+  voiceAssistant,
+  onOpenGuide,
+  onOpenNudge,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -98,10 +122,66 @@ export function Navbar({
                   className={`popover-item ${view === item.id ? "active" : ""}`}
                   onClick={() => go(item.id)}
                 >
-                  <strong>{item.label}</strong>
-                  <span>{item.desc}</span>
+                  <img
+                    src={item.gif}
+                    alt=""
+                    aria-hidden="true"
+                    className="popover-icon-gif"
+                  />
+                  <span className="popover-copy">
+                    <strong>{item.label}</strong>
+                    <span>{item.desc}</span>
+                  </span>
                 </button>
               ))}
+
+              {onOpenNudge && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="popover-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenNudge();
+                  }}
+                >
+                  <img
+                    src="/gifs/fighter-ring.gif"
+                    alt=""
+                    aria-hidden="true"
+                    className="popover-icon-gif"
+                  />
+                  <span className="popover-copy">
+                    <strong>Stay Sharp</strong>
+                    <span>Quick focus reset when you pause</span>
+                  </span>
+                </button>
+              )}
+
+              {onOpenGuide && (
+                <div className="popover-divider">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="popover-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenGuide();
+                    }}
+                  >
+                    <img
+                      src="/gifs/strategies/values_compass.gif"
+                      alt=""
+                      aria-hidden="true"
+                      className="popover-icon-gif"
+                    />
+                    <span className="popover-copy">
+                      <strong>1-Min Quick Guide</strong>
+                      <span>Simple walkthrough of the app</span>
+                    </span>
+                  </button>
+                </div>
+              )}
 
               {onChangeLanguage && (
                 <div className="popover-divider">
@@ -124,6 +204,8 @@ export function Navbar({
             </div>
           )}
         </div>
+
+        <VoiceControlButton voice={voiceAssistant} />
       </div>
     </header>
   );

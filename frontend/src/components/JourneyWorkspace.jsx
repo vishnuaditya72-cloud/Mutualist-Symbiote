@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { FRAMEWORK_MAP } from "../data/frameworks.js";
 import { PomodoroTimer } from "./PomodoroTimer.jsx";
 import { StrategyRouter } from "./strategies/StrategyRouter.jsx";
+import { StrategyIcon } from "./StrategyIcon.jsx";
 import { CalmBreathWidget } from "./CalmBreathWidget.jsx";
 import { pickEvergreenTruth } from "../data/evergreenTruths.js";
 
@@ -76,8 +77,9 @@ export function JourneyWorkspace({
           <div className="journey-path-summary">
             <div className="badge-group">
               {fw && (
-                <span className="badge rec-badge">
-                  {fw.icon} {fw.name}
+                <span className="badge rec-badge badge-with-icon">
+                  <StrategyIcon fw={fw} size="sm" />
+                  <span>{fw.name}</span>
                 </span>
               )}
               <span className="badge">
@@ -168,8 +170,16 @@ export function JourneyWorkspace({
       {/* STAGE 2: ONLY the Chosen Path's Interactive Action Tool */}
       {stage === "tool" && (
         <section className="card stage-panel page-enter">
-          <div className="step-eyebrow">
-            Stage 2 • {fw ? `${fw.icon} ${fw.name}` : "Path Tool"}
+          <div className="step-eyebrow eyebrow-with-icon">
+            <span>Stage 2 •</span>
+            {fw ? (
+              <>
+                <StrategyIcon fw={fw} size="sm" />
+                <span>{fw.name}</span>
+              </>
+            ) : (
+              <span>Path Tool</span>
+            )}
           </div>
           <p className="muted small" style={{ margin: "0 0 0.75rem" }}>
             Applying <strong>{fw?.name || "this path"}</strong> directly to:{" "}
@@ -300,20 +310,13 @@ export function JourneyWorkspace({
       {/* STAGE 4: Reflect, Celebrate & Resolve Parked Worries */}
       {stage === "wrap" && (
         <section className="card stage-panel celebration-card page-enter">
-          <div className="row-between wrap">
-            <div>
-              <div className="step-eyebrow">Stage 4 • Close the Loop</div>
-              <h2>
-                {allDone
-                  ? "Round won — procrastination broken!"
-                  : "Wrap up & capture what worked"}
-              </h2>
-            </div>
-            <img
-              src="/gifs/victory-burst.gif"
-              alt="Victory celebration animation"
-              className="inline-gif"
-            />
+          <div>
+            <div className="step-eyebrow">Stage 4 • Close the Loop</div>
+            <h2>
+              {allDone
+                ? "Round won — procrastination broken!"
+                : "Wrap up & capture what worked"}
+            </h2>
           </div>
 
           <p className="muted">

@@ -4,6 +4,7 @@ import { logger } from "./logger.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { useAnimeTheme } from "./hooks/useAnimeTheme.js";
 import { useSpeechPlayer } from "./hooks/useSpeechPlayer.js";
+import { useVoiceAssistant } from "./hooks/useVoiceAssistant.js";
 import { BLOCKERS, FRAMEWORK_MAP } from "./data/frameworks.js";
 import {
   DEFAULT_PROFILE,
@@ -21,6 +22,8 @@ import { FrameworkPickerPage } from "./components/FrameworkPickerPage.jsx";
 import { JourneyWorkspace } from "./components/JourneyWorkspace.jsx";
 import { PomodoroStudioPage } from "./components/PomodoroStudioPage.jsx";
 import { EvidenceDashboard } from "./components/EvidenceDashboard.jsx";
+import { QuickGuideModal } from "./components/QuickGuideModal.jsx";
+import { FocusNudge } from "./components/FocusNudge.jsx";
 import "./App.css";
 
 export default function App() {
@@ -30,17 +33,23 @@ export default function App() {
   const [energyLevel, setEnergyLevel] = useState("medium");
   const [availableMinutes, setAvailableMinutes] = useState(25);
 
-  // Persisted personalization & adaptive chat state (pure React hooks)
+  // Persisted personalization state (chat is always in-memory & stateless per turn)
   const [profile, setProfile] = useLocalStorage("ac_profile_v1", DEFAULT_PROFILE);
-  const [chatMessages, setChatMessages, resetChatMessages] = useLocalStorage(
-    "ac_chat_v1",
-    []
-  );
+  const [chatMessages, setChatMessages] = useState([]);
+  const resetChatMessages = useCallback(() => setChatMessages([]), []);
   const [breathRounds, setBreathRounds] = useLocalStorage("ac_breath_rounds_v1", 0);
   const [lockedThemeId, setLockedThemeId] = useLocalStorage("ac_theme_v1", "auto");
   const [themeAffinity, setThemeAffinity] = useLocalStorage("ac_theme_affinity_v1", {});
   const [globalLanguage, setGlobalLanguage] = useLocalStorage("ac_lang_v1", "en-IN");
+  const [guideSeen, setGuideSeen] = useLocalStorage("ac_guide_seen_v1", false);
+  const [guideOpen, setGuideOpen] = useState(() => !guideSeen);
+  const [nudgeManualOpen, setNudgeManualOpen] = useState(false);
   const speechPlayer = useSpeechPlayer();
+
+  const handleCloseGuide = useCallback(() => {
+    setGuideOpen(false);
+    setGuideSeen(true);
+  }, [setGuideSeen]);
 
   const [loading, setLoading] = useState(false);
   const [loadingFrameworkId, setLoadingFrameworkId] = useState(null);
@@ -353,6 +362,7 @@ export default function App() {
       setChatLoading(true);
 
       try {
+        // Treat every chat message as a brand-new, first-time user (no prior history, profile, or focus)
         const data = await apiFetch(
           "/coach/chat",
           {
@@ -360,9 +370,10 @@ export default function App() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               message: text,
-              history: chatMessages.slice(-8),
-              profile,
-              activeFocus: session?.coreFocus || brainDump || "",
+              history: [],
+              profile: {},
+              activeFocus: "",
+              freshUser: true,
               inputLanguage,
               replyLanguage,
             }),
@@ -379,17 +390,19 @@ export default function App() {
             adaptiveFallback: Boolean(data.adaptiveFallback),
           },
         ]);
+        return data.reply;
       } catch (err) {
         logger.error("Failed sending coach chat", {
           step: "coach_chat",
           error: err,
         });
         setError(err.message || "Could not reach Peace Coach.");
+        return "";
       } finally {
         setChatLoading(false);
       }
     },
-    [brainDump, chatMessages, profile, session?.coreFocus, setChatMessages]
+    [chatMessages]
   );
 
   const handleChatQuickAction = useCallback(
@@ -597,6 +610,29 @@ export default function App() {
     [applySessionState]
   );
 
+  // Global Voice Companion (Voice -> Text & Voice -> Voice, optional Autonomous mode)
+  const voiceAssistant = useVoiceAssistant({
+    speechPlayer,
+    getCommandContext: () => ({
+      view,
+      session,
+      tasks,
+      evidence,
+      brainDump,
+      globalLanguage,
+      onNavigate: handleNavigate,
+      onStartCheckIn: handleStartCheckIn,
+      onSetBrainDump: setBrainDump,
+      onChooseFramework: handleChooseFramework,
+      onSendChat: handleSendChat,
+      onCompleteTask: handleCompleteTask,
+      onShrinkTask: handleShrinkTask,
+      onResolveWorry: handleResolveWorry,
+      onLogFocusBlock: handleLogFocusBlock,
+      onSelectTheme: handleSelectTheme,
+    }),
+  });
+
   return (
     <div className="container wide">
       <Navbar
@@ -607,6 +643,19 @@ export default function App() {
         globalLanguage={globalLanguage}
         onChangeLanguage={setGlobalLanguage}
         onNavigate={handleNavigate}
+        voiceAssistant={voiceAssistant}
+        onOpenGuide={() => setGuideOpen(true)}
+        onOpenNudge={() => setNudgeManualOpen(true)}
+      />
+
+      <QuickGuideModal open={guideOpen} onClose={handleCloseGuide} />
+
+      <FocusNudge
+        view={view}
+        blocker={selectedBlocker}
+        themeId={activeTheme.id}
+        manualOpen={nudgeManualOpen}
+        onManualClose={() => setNudgeManualOpen(false)}
       />
 
       <AnimeStage
@@ -670,6 +719,7 @@ export default function App() {
             setError("");
             setView("paths");
           }}
+          onOpenNudges={() => setNudgeManualOpen(true)}
         />
       )}
 

@@ -287,14 +287,21 @@ export function PeaceCoachChat({
       <div className="card subtle-card">
         <div className="row-between wrap">
           <div>
-            <div className="step-eyebrow">Multilingual Peace & Action Coach</div>
+            <div className="step-eyebrow eyebrow-with-icon">
+              <img src="/gifs/strategies/self_compassion.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+              <span>Multilingual Peace & Action Coach</span>
+            </div>
             <h2 style={{ margin: "0.15rem 0 0" }}>
-              {profile.name ? `Chat with your coach, ${profile.name}` : "Peace & Action Coach Chat"}
+              Peace & Action Coach Chat
             </h2>
           </div>
           <div className="action-row wrap">
-            <span className="badge rec-badge">
-              ☮ {peaceScore}/100 · {peaceLabel}
+            <span className="badge subtle" title="Every message is handled independently with no prior user memory">
+              Fresh user each message
+            </span>
+            <span className="badge rec-badge badge-with-icon">
+              <img src="/gifs/strategies/grounding_54321.gif" alt="" aria-hidden="true" className="inline-gif-icon xs" />
+              <span>{peaceScore}/100 · {peaceLabel}</span>
             </span>
             <button
               type="button"

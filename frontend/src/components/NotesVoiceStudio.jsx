@@ -382,7 +382,10 @@ export function NotesVoiceStudio({
       <div className="card">
         <div className="row-between wrap">
           <div>
-            <div className="step-eyebrow">Sarvam Flagship Suite • All 23 Languages</div>
+            <div className="step-eyebrow eyebrow-with-icon">
+              <img src="/gifs/strategies/ugly_first_draft.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+              <span>Sarvam Flagship Suite • All 23 Languages</span>
+            </div>
             <h2>Notes & Voice Studio</h2>
             <p className="muted small" style={{ margin: 0 }}>
               Record audio, transcribe with <strong>saaras:v4</strong>, translate with{" "}
@@ -418,7 +421,10 @@ export function NotesVoiceStudio({
       {/* Main Split: Notes Sidebar + Editor */}
       <div className="studio-layout">
         <aside className="card notes-sidebar">
-          <h3>Saved Notes ({filteredNotes.length})</h3>
+          <h3 className="eyebrow-with-icon">
+            <img src="/gifs/strategies/mind_sweep.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+            <span>Saved Notes ({filteredNotes.length})</span>
+          </h3>
           <input
             type="search"
             placeholder="Search notes..."

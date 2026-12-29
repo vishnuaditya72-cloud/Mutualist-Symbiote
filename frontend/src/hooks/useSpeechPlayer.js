@@ -51,7 +51,7 @@ export function useSpeechPlayer() {
   }, [stop]);
 
   const playUrl = useCallback(
-    async (url, id) => {
+    async (url, id, onEnded) => {
       // Always stop any previous audio instance before creating a new one
       if (audioRef.current) {
         audioRef.current.onended = null;
@@ -70,12 +70,14 @@ export function useSpeechPlayer() {
         if (audioRef.current === audio) {
           audioRef.current = null;
           setSpeakingId(null);
+          if (typeof onEnded === "function") onEnded();
         }
       };
       audio.onerror = () => {
         if (audioRef.current === audio) {
           audioRef.current = null;
           setSpeakingId(null);
+          if (typeof onEnded === "function") onEnded();
         }
       };
 
@@ -87,6 +89,7 @@ export function useSpeechPlayer() {
           logger.warn("Audio play blocked or failed", { step: "tts_play", error: err });
         }
         setSpeakingId(null);
+        if (typeof onEnded === "function") onEnded();
       }
     },
     []
@@ -101,6 +104,7 @@ export function useSpeechPlayer() {
       speaker = "",
       autoPlay = true,
       onError,
+      onEnded,
     }) => {
       const cleanText = String(text || "").replace(/\s+/g, " ").trim().slice(0, 2500);
       if (!cleanText) return null;
@@ -123,9 +127,10 @@ export function useSpeechPlayer() {
         cache.set(cacheKey, hit);
         setMeta(`${hit.meta} • cached`);
         if (autoPlay) {
-          await playUrl(hit.url, id);
+          await playUrl(hit.url, id, onEnded);
         } else {
           setAudioUrl(hit.url);
+          if (typeof onEnded === "function") onEnded();
         }
         return { url: hit.url, cached: true };
       }
@@ -172,9 +177,10 @@ export function useSpeechPlayer() {
         setLoadingId(null);
 
         if (autoPlay) {
-          await playUrl(url, id);
+          await playUrl(url, id, onEnded);
         } else {
           setAudioUrl(url);
+          if (typeof onEnded === "function") onEnded();
         }
         return { url, cached: Boolean(data.cached) };
       } catch (err) {
@@ -185,6 +191,7 @@ export function useSpeechPlayer() {
         }
         logger.error("TTS failed", { step: "voice_tts", error: err });
         if (onError) onError(err.message || "Could not play voice audio.");
+        if (typeof onEnded === "function") onEnded();
         return null;
       }
     },

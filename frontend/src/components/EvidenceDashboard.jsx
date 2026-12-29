@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FRAMEWORK_MAP } from "../data/frameworks.js";
 import { StatsBar } from "./StatsBar.jsx";
+import { StrategyIcon } from "./StrategyIcon.jsx";
 
 export function EvidenceDashboard({
   evidence,
@@ -49,7 +50,10 @@ export function EvidenceDashboard({
         ref={journeysRef}
         className={`card ${focusSection === "journeys" ? "section-highlight" : ""}`}
       >
-        <h2>Recent Productivity Journeys</h2>
+        <h2 className="eyebrow-with-icon">
+          <img src="/gifs/strategies/values_compass.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+          <span>Recent Productivity Journeys</span>
+        </h2>
         {!evidence.recentSessions?.length ? (
           <p className="muted">Start a check-in or pick one of the 15 paths to begin.</p>
         ) : (
@@ -62,8 +66,15 @@ export function EvidenceDashboard({
                 <div key={s.id} className="session-row">
                   <div>
                     <div className="badge-group">
-                      <span className="badge">
-                        {fw ? `${fw.icon} ${fw.name}` : "Unchosen Path"}
+                      <span className="badge badge-with-icon">
+                        {fw ? (
+                          <>
+                            <StrategyIcon fw={fw} size="sm" />
+                            <span>{fw.name}</span>
+                          </>
+                        ) : (
+                          "Unchosen Path"
+                        )}
                       </span>
                       <span className="badge subtle">
                         {s.journeyStage} • {done}/{total} steps
@@ -93,7 +104,10 @@ export function EvidenceDashboard({
         ref={winsRef}
         className={`card ${focusSection === "wins" ? "section-highlight" : ""}`}
       >
-        <h2>Evidence Locker (Proof You Take Action)</h2>
+        <h2 className="eyebrow-with-icon">
+          <img src="/gifs/strategies/non_zero_day.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+          <span>Evidence Locker (Proof You Take Action)</span>
+        </h2>
         {!evidence.wins?.length ? (
           <p className="muted">
             Complete your first micro-step or Pomodoro sprint to build proof.
@@ -120,7 +134,10 @@ export function EvidenceDashboard({
 
       {/* Worry Parking Lot */}
       <div className="card subtle-card">
-        <h2>Worry Parking Lot</h2>
+        <h2 className="eyebrow-with-icon">
+          <img src="/gifs/strategies/worry_time.gif" alt="" aria-hidden="true" className="inline-gif-icon sm" />
+          <span>Worry Parking Lot</span>
+        </h2>
         {!evidence.worries?.length ? (
           <p className="muted">No unresolved parked thoughts.</p>
         ) : (

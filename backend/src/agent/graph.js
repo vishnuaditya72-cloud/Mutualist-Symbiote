@@ -615,7 +615,7 @@ export async function chatWithPeaceCoach({
   const nameLine = profile.name ? `The user's name is "${profile.name}".` : "";
   const winsLine = pastWins.length
     ? `Recent real wins: ${pastWins.join("; ")}.`
-    : "No logged wins yet.";
+    : "";
   const focusLine = activeFocus ? `Current active focus: "${activeFocus}".` : "";
 
   const targetMeta =
@@ -642,6 +642,7 @@ export async function chatWithPeaceCoach({
     "chatWithPeaceCoach",
     async () => {
       const systemPrompt = `You are a calm, deeply empathetic, inspiring procrastination-breaking coach who builds the user's inner peace and ability to stay comfortably with their task.
+Treat this message as coming from a completely brand-new, first-time user with no prior conversation history, saved name, preferences, or past wins.
 ${AGE_GUIDANCE[ageGroup] || AGE_GUIDANCE.everyone}
 ${languageInstruction}
 ${nameLine}
