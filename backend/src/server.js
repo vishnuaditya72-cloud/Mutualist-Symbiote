@@ -186,7 +186,16 @@ function computeStreakDays(dates) {
   return streak;
 }
 
-// 3. Health Check
+// 3. Root & Health Check (keeps Render HEAD/GET "/" probes green instead of 404)
+app.get("/", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "Mutualist API",
+    health: "/api/health",
+    requestId: req.requestId,
+  });
+});
+
 app.get("/api/health", async (req, res) => {
   try {
     await traceStep(req.log, "db_health_ping", () => prisma.$queryRaw`SELECT 1`);

@@ -1,4 +1,47 @@
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const DEFAULT_PROD_API = "https://mutualist-api.onrender.com/api";
+const DEFAULT_DEV_API = "http://localhost:4000/api";
+
+function isLocalHostname(hostname = "") {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1" ||
+    hostname.endsWith(".local")
+  );
+}
+
+function normalizeApiUrl(raw) {
+  const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+  if (!cleaned) return "";
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+}
+
+function resolveApiBase() {
+  const configured = normalizeApiUrl(import.meta.env.VITE_API_URL);
+  const runningLocally =
+    typeof window !== "undefined" && isLocalHostname(window.location.hostname);
+
+  // Local dev server uses configured VITE_API_URL or local backend
+  if (import.meta.env.DEV || runningLocally) {
+    return configured || DEFAULT_DEV_API;
+  }
+
+  // Production safeguard: never allow localhost/127.0.0.1 API URLs on a live domain
+  if (configured && !/\/\/(localhost|127\.0\.0\.1|\[?::1\]?)(:\d+)?(\/|$)/i.test(configured)) {
+    return configured;
+  }
+
+  if (typeof console !== "undefined") {
+    console.warn(
+      configured
+        ? `[Mutualist] Ignoring localhost VITE_API_URL (${configured}) in production; using ${DEFAULT_PROD_API}.`
+        : `[Mutualist] VITE_API_URL was not set at build time; using ${DEFAULT_PROD_API}.`
+    );
+  }
+  return DEFAULT_PROD_API;
+}
+
+const API_BASE = resolveApiBase();
 const MAX_LOGS = 100;
 const logBuffer = [];
 
